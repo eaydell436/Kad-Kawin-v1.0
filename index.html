@@ -718,11 +718,11 @@
             </div>
             <div class="flex items-center justify-center gap-3">
               <i class="fa-regular fa-clock text-gold-main text-base"></i
-              ><span>11:00 PAGI - 4:00 PETANG</span>
+              ><span>12:00 TENGAH HARI - 6:00 PETANG</span>
             </div>
             <div class="flex items-center justify-center gap-3">
               <i class="fa-solid fa-utensils text-gold-main text-base"></i
-              ><span>Jamuan Makan: 11:30 PAGI</span>
+              ><span>Jamuan Makan: 12:30 TENGAH HARI</span>
             </div>
 
             <div
@@ -744,14 +744,14 @@
           <!-- MAPS -->
           <div class="grid grid-cols-2 gap-3 mt-6">
             <a
-              href="https://www.google.com/maps?q=4677-H,+Kg+Banggol+Kulim,+17200+Rantau+Panjang,+Kelantan"
+              href="https://www.google.com/maps?q=6.012201,101.981692"
               target="_blank"
               class="py-2.5 px-4 rounded-xl bg-olive-dark text-white text-xs flex items-center justify-center gap-2 hover:bg-olive transition shadow"
               ><i class="fa-solid fa-map-location-dot text-gold-main"></i>
               Google Maps</a
             >
             <a
-              href="https://waze.com/ul?q=4677-H+Kg+Banggol+Kulim+Rantau+Panjang+Kelantan"
+              href="https://waze.com/ul?ll=6.012201,101.981692&navigate=yes"
               target="_blank"
               class="py-2.5 px-4 rounded-xl bg-olive-dark text-white text-xs flex items-center justify-center gap-2 hover:bg-olive transition shadow"
               ><i class="fa-brands fa-waze text-gold-main"></i> Waze</a
@@ -1154,7 +1154,7 @@
         closeCalendarModal();
         const icsContent = `BEGIN:VCALENDAR\nVERSION:2.0\nPRODID:-//Save the Date//EN\nBEGIN:VEVENT\nUID:${Date.now()}@mazirah-aiman\nDTSTAMP:${
           new Date().toISOString().replace(/[-:]/g, '').split('.')[0]
-        }Z\nDTSTART:20270112T030000Z\nDTEND:20270112T080000Z\nSUMMARY:Majlis Perkahwinan Mazirah & Aiman (3 Syaaban 1448H)\nLOCATION:LOT 4677-H, Kg Banggol Kulim, 17200 Rantau Panjang, Kelantan\nDESCRIPTION:Majlis Perkahwinan Mazirah & Aiman\nEND:VEVENT\nEND:VCALENDAR`;
+        }Z\nDTSTART:20270112T040000Z\nDTEND:20270112T100000Z\nSUMMARY:Majlis Perkahwinan Mazirah & Aiman (3 Syaaban 1448H)\nLOCATION:LOT 4677-H, Kg Banggol Kulim, 17200 Rantau Panjang, Kelantan\nDESCRIPTION:Majlis Perkahwinan Mazirah & Aiman\nEND:VEVENT\nEND:VCALENDAR`;
         const blob = new Blob([icsContent], {
           type: 'text/calendar;charset=utf-8',
         });
@@ -1172,7 +1172,7 @@
         window.open(
           'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' +
              encodeURIComponent('Majlis Perkahwinan Mazirah & Aiman (3 Syaaban 1448H)') +
-            '&dates=20270112T030000Z/20270112T080000Z&details=' +
+            '&dates=20270112T040000Z/20270112T100000Z&details=' +
             encodeURIComponent('Majlis Perkahwinan Mazirah & Aiman') +
             '&location=' +
             encodeURIComponent(
@@ -1226,7 +1226,7 @@
 
       // ✅ COUNTDOWN UNTUK WELCOME SCREEN
       function startWelcomeCountdown() {
-        const eventDate = new Date('January 12, 2027 11:00:00').getTime();
+        const eventDate = new Date('January 12, 2027 12:00:00').getTime();
         setInterval(() => {
           const diff = eventDate - new Date().getTime();
           if (diff > 0) {
