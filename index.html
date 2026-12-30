@@ -283,10 +283,14 @@
         gap: 10px;
         padding: 8px 0;
       }
-      .footer-design .copyright-text {
-        font-size: 10px;
-        color: rgba(47, 56, 43, 0.5);
-        letter-spacing: 0.02em;
+      .footer-design .studio-brand {
+        display: block;
+        width: min(170px, 75%);
+      }
+      .footer-design .studio-brand img {
+        display: block;
+        width: 100%;
+        height: auto;
       }
       .footer-design .whatsapp-link {
         display: inline-flex;
@@ -832,12 +836,19 @@
           </p>
           <div class="w-12 h-px bg-gold/30 mx-auto my-3"></div>
           <div class="footer-design">
-            <span class="copyright-text">© 2026 Design by Mohamad Aidil</span>
+            <a
+              class="studio-brand"
+              href="https://lariskreatif.larisaistudio.online/"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <img src="./laris-ai-studio.webp" width="680" height="227" alt="Laris AI Studio">
+            </a>
             <a
               href="https://wa.me/60145061463"
               target="_blank"
               class="whatsapp-link"
-              aria-label="WhatsApp Mohamad Aidil"
+              aria-label="WhatsApp Laris AI Studio"
               title="WhatsApp 014-5061463"
             >
               <i class="fa-brands fa-whatsapp"></i>
