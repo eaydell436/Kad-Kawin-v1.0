@@ -248,7 +248,7 @@
         overflow-y: auto;
         max-height: 340px;
         position: relative;
-        scroll-behavior: smooth;
+        scroll-behavior: auto;
         -webkit-overflow-scrolling: touch;
       }
       .wishes-scroll::-webkit-scrollbar {
@@ -257,22 +257,6 @@
       }
       .wishes-scroll {
         scrollbar-width: none;
-      }
-
-      .wishes-inner {
-        animation: scrollUp 44s linear infinite;
-      }
-      .wishes-inner.paused {
-        animation-play-state: paused;
-      }
-
-      @keyframes scrollUp {
-        0% {
-          transform: translateY(0);
-        }
-        100% {
-          transform: translateY(-50%);
-        }
       }
 
       .footer-design {
@@ -950,8 +934,6 @@
         'https://script.google.com/macros/s/AKfycby8lHoPylAllwgbva3MDLVWEUf41G9MA6XtT6K06XezZ281CSqT5nqGttcV5co6efhy/exec';
       const EVENT_DATE = new Date('2027-01-12T23:59:59');
 
-      let autoScrollTimer = null;
-      let isUserScrolling = false;
       let isEventPassed = false;
 
       function checkEventStatus() {
@@ -989,8 +971,7 @@
 
         startWelcomeCountdown();
         createPetals();
-        setupAutoScroll();
-        setupManualScroll();
+        setupWishesScroll();
         loadWishes();
 
         document
@@ -1027,7 +1008,14 @@
                 )}"</p>`;
                 container.appendChild(wishDiv);
               });
-              setupAutoScroll();
+              if (container.children.length > 1) {
+                Array.from(container.children).forEach((item) => {
+                  const copy = item.cloneNode(true);
+                  copy.dataset.wishCopy = '';
+                  copy.setAttribute('aria-hidden', 'true');
+                  container.appendChild(copy);
+                });
+              }
             } else {
               container.innerHTML =
                 '<div class="p-3 text-center text-dark-muted text-xs">Belum ada ucapan. Jadilah yang pertama! 💬</div>';
@@ -1079,38 +1067,75 @@
           });
       }
 
-      function setupAutoScroll() {
-        const container = document.getElementById('wishes-container');
-        if (!container) return;
-        const items = container.children;
-        if (items.length > 1) {
-          Array.from(items).forEach((item) => {
-            const clone = item.cloneNode(true);
-            container.appendChild(clone);
-          });
-          container.classList.remove('paused');
-          container.style.animation = 'scrollUp 44s linear infinite';
-        }
-      }
+      function setupWishesScroll() {
+        const panel = document.getElementById('wishes-scroll');
+        const list = document.getElementById('wishes-container');
+        if (!panel || !list) return;
 
-      function setupManualScroll() {
-        const scrollContainer = document.getElementById('wishes-scroll');
-        const innerContainer = document.getElementById('wishes-container');
-        if (!scrollContainer || !innerContainer) return;
-        const pauseAutoScroll = () => {
-          isUserScrolling = true;
-          innerContainer.classList.add('paused');
-          if (autoScrollTimer) clearTimeout(autoScrollTimer);
-          autoScrollTimer = setTimeout(() => {
-            isUserScrolling = false;
-            innerContainer.classList.remove('paused');
-          }, 5000);
-        };
-        scrollContainer.addEventListener('scroll', pauseAutoScroll);
-        scrollContainer.addEventListener('touchstart', pauseAutoScroll);
-        scrollContainer.addEventListener('touchmove', pauseAutoScroll);
-        scrollContainer.addEventListener('mousedown', pauseAutoScroll);
-        scrollContainer.addEventListener('wheel', pauseAutoScroll);
+        const cycleMs = 44000 / 0.95;
+        let distance = 0;
+        let position = 0;
+        let frame = 0;
+        let lastTime = null;
+        let touching = false;
+        let dragging = false;
+        let wheelTimer = null;
+
+        function pause() {
+          cancelAnimationFrame(frame);
+          frame = 0;
+          lastTime = null;
+        }
+
+        function resume() {
+          if (touching || dragging || wheelTimer || !distance || frame) return;
+          position = Math.max(0, panel.scrollTop) % distance;
+          frame = requestAnimationFrame(tick);
+        }
+
+        function tick(now) {
+          const elapsed = Math.min(now - (lastTime ?? now), 100);
+          lastTime = now;
+          position = (position + distance * elapsed / cycleMs) % distance;
+          panel.scrollTop = position;
+          frame = requestAnimationFrame(tick);
+        }
+
+        function measure() {
+          pause();
+          const copy = list.querySelector('[data-wish-copy]');
+          distance = copy ? copy.offsetTop - list.firstElementChild.offsetTop : 0;
+          if (distance <= panel.clientHeight) distance = 0;
+          resume();
+        }
+
+        new ResizeObserver(measure).observe(list);
+        panel.addEventListener('touchstart', () => {
+          touching = true;
+          pause();
+        }, { passive: true });
+        function release(event) {
+          touching = event.targetTouches.length > 0;
+          resume();
+        }
+        panel.addEventListener('touchend', release);
+        panel.addEventListener('touchcancel', release);
+        panel.addEventListener('mousedown', () => {
+          dragging = true;
+          pause();
+        });
+        window.addEventListener('mouseup', () => {
+          dragging = false;
+          resume();
+        });
+        panel.addEventListener('wheel', () => {
+          pause();
+          clearTimeout(wheelTimer);
+          wheelTimer = setTimeout(() => {
+            wheelTimer = null;
+            resume();
+          }, 500);
+        }, { passive: true });
       }
 
       function openContactModal() {
